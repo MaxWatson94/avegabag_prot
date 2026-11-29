@@ -3,7 +3,8 @@ const VERSION = 1
 
 export type StoredCartLine = { readonly productId: string; readonly quantity: number }
 export type StoredQuoteRequest = { readonly id: string; readonly companyName: string; readonly contactName: string; readonly comment: string; readonly productIds: readonly string[]; readonly status: 'new'; readonly createdAt: string }
-export type DemoState = { readonly version: number; readonly updatedAt: string; readonly cartLines: readonly StoredCartLine[]; readonly quoteRequests: readonly StoredQuoteRequest[] }
+export type StoredCustomRequest = { readonly id: string; readonly productKind: 'fibc' | 'pp-bag'; readonly requirements: Readonly<Record<string, string>>; readonly createdAt: string; readonly status: 'new' }
+export type DemoState = { readonly version: number; readonly updatedAt: string; readonly cartLines: readonly StoredCartLine[]; readonly quoteRequests: readonly StoredQuoteRequest[]; readonly customRequests: readonly StoredCustomRequest[] }
 
 export interface DemoRepository {
   load(): DemoState | null
