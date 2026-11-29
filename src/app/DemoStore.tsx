@@ -1,4 +1,4 @@
-import { useMemo, useState, type PropsWithChildren } from 'react'
+import { useCallback, useMemo, useState, type PropsWithChildren } from 'react'
 import type { CartLine } from '../entities/catalog/model'
 import { createDemoRepository } from '../shared/storage/repository'
 import { DemoStoreContext, type DemoStore } from './demo-store-context'
@@ -6,9 +6,11 @@ import { DemoStoreContext, type DemoStore } from './demo-store-context'
 const repository = createDemoRepository(window.localStorage)
 
 export function DemoStoreProvider({ children }: PropsWithChildren) {
-  const [cartLines, setCartLines] = useState<readonly CartLine[]>(() => repository.load()?.cartLines ?? [])
-  const persist = (next: readonly CartLine[]) => { setCartLines(next); repository.save({ version: 1, updatedAt: new Date().toISOString(), cartLines: next }) }
-  const store = useMemo<DemoStore>(() => ({ cartLines, addToCart(productId, quantity) { const existing = cartLines.find((line) => line.productId === productId); persist(existing ? cartLines.map((line) => line.productId === productId ? { ...line, quantity } : line) : [...cartLines, { productId, quantity }]) }, removeFromCart(productId) { persist(cartLines.filter((line) => line.productId !== productId)) }, clearCart() { persist([]) } }), [cartLines])
+  const initial = repository.load()
+  const [cartLines, setCartLines] = useState<readonly CartLine[]>(() => initial?.cartLines ?? [])
+  const [quoteRequests, setQuoteRequests] = useState(() => initial?.quoteRequests ?? [])
+  const persist = useCallback((nextCart: readonly CartLine[], nextQuotes = quoteRequests) => { setCartLines(nextCart); setQuoteRequests(nextQuotes); repository.save({ version: 1, updatedAt: new Date().toISOString(), cartLines: nextCart, quoteRequests: nextQuotes }) }, [quoteRequests])
+  const store = useMemo<DemoStore>(() => ({ cartLines, quoteRequests, addToCart(productId, quantity) { const existing = cartLines.find((line) => line.productId === productId); persist(existing ? cartLines.map((line) => line.productId === productId ? { ...line, quantity } : line) : [...cartLines, { productId, quantity }]) }, removeFromCart(productId) { persist(cartLines.filter((line) => line.productId !== productId)) }, clearCart() { persist([]) }, createQuote(input) { const next = [...quoteRequests, { ...input, id: crypto.randomUUID(), createdAt: new Date().toISOString(), status: 'new' as const }]; persist(cartLines, next) } }), [cartLines, persist, quoteRequests])
   return <DemoStoreContext.Provider value={store}>{children}</DemoStoreContext.Provider>
 }
 

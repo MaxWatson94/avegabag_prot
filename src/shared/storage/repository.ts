@@ -2,7 +2,8 @@ const STORAGE_KEY = 'avega-demo-state'
 const VERSION = 1
 
 export type StoredCartLine = { readonly productId: string; readonly quantity: number }
-export type DemoState = { readonly version: number; readonly updatedAt: string; readonly cartLines: readonly StoredCartLine[] }
+export type StoredQuoteRequest = { readonly id: string; readonly companyName: string; readonly contactName: string; readonly comment: string; readonly productIds: readonly string[]; readonly status: 'new'; readonly createdAt: string }
+export type DemoState = { readonly version: number; readonly updatedAt: string; readonly cartLines: readonly StoredCartLine[]; readonly quoteRequests: readonly StoredQuoteRequest[] }
 
 export interface DemoRepository {
   load(): DemoState | null
