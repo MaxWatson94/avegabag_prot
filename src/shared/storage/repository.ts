@@ -1,0 +1,30 @@
+const STORAGE_KEY = 'avega-demo-state'
+const VERSION = 1
+
+export type DemoState = { readonly version: number; readonly updatedAt: string; readonly cartProductIds: readonly string[] }
+
+export interface DemoRepository {
+  load(): DemoState | null
+  save(state: DemoState): void
+  reset(): void
+}
+
+export function createDemoRepository(storage: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>): DemoRepository {
+  return {
+    load() {
+      const raw = storage.getItem(STORAGE_KEY)
+      if (!raw) return null
+      try {
+        const state: unknown = JSON.parse(raw)
+        if (!isDemoState(state)) return null
+        return state
+      } catch { return null }
+    },
+    save(state) { storage.setItem(STORAGE_KEY, JSON.stringify({ ...state, version: VERSION })) },
+    reset() { storage.removeItem(STORAGE_KEY) },
+  }
+}
+
+function isDemoState(value: unknown): value is DemoState {
+  return typeof value === 'object' && value !== null && 'version' in value && (value as { version: unknown }).version === VERSION
+}
