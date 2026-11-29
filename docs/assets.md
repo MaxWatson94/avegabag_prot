@@ -16,6 +16,7 @@
 | `valve-bags.png` | Ламинированные и клапанные мешки |
 | `pp-bags.png` | ПП-мешки |
 | `fibc-detail.png` | Техническая иллюстрация МКР |
+| `industrial-range.png`, `woven-bag-open.png`, `woven-bag-valve.png`, `woven-polypropylene-roll.png`, `woven-bag-ties.png`, `fibc-blue-seams.png` | Карточки каталога: МКР, ПП-мешки, клапанные мешки и ткань |
 
 Логотипы и фото с внешнего официального сайта не копируются. На всех экранах
 сохраняется пометка о неофициальной демонстрационной концепции.
